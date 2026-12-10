@@ -697,15 +697,15 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
         onError(){
           if (!loadedOnce || !state.current) return;
           state.retries = (state.retries || 0) + 1;
-          if (state.retries <= 3){
+          if (state.retries <= 6){
             const t = state.current;
             setTimeout(() => {
               if (state.current !== t) return;
               try { ytPlayer.loadVideoById({ videoId: t.id, startSeconds: 0 }); } catch(e) {}
-            }, 500 * state.retries);
+            }, 600 + 400 * state.retries);
             return;
           }
-          setTimeout(next, 500);
+          setTimeout(next, 400);
         }
       }
     });
