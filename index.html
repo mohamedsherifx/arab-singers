@@ -679,11 +679,12 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
     document.head.appendChild(tag);
   }
   window.onYouTubeIframeAPIReady = function(){
+    const first = pending; pending = null;
     ytPlayer = new YT.Player('ytplayer', {
-      height: '1', width: '1',
+      height: '1', width: '1', ...(first ? { videoId: first.id } : {}),
       playerVars: { playsinline: 1, controls: 0, disablekb: 1, modestbranding: 1, rel: 0, fs: 0, iv_load_policy: 3 },
       events: {
-        onReady(){ ytReady = true; if (pending){ const p = pending; pending = null; loadTrack(p, 0, true); } },
+        onReady(){ ytReady = true; loadedOnce = true; if (first){ state.current = first; state.retries = 0; updatePlayerUI(first); } },
         onStateChange(e){
           if (e.data === 1){ state.playing = true; setPlayIcon(true); }
           else if (e.data === 2){ state.playing = false; setPlayIcon(false); }
