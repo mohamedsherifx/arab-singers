@@ -691,6 +691,15 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
         },
         onError(){
           if (!loadedOnce || !state.current) return;
+          if (!state.retried){
+            state.retried = true;
+            const t = state.current;
+            setTimeout(() => {
+              if (state.current !== t) return;
+              try { ytPlayer.loadVideoById({ videoId: t.id, startSeconds: 0 }); } catch(e) {}
+            }, 700);
+            return;
+          }
           toast('المقطع ده مش متاح للتشغيل هنا، بنروح للي بعده');
           setTimeout(next, 800);
         }
@@ -712,7 +721,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
   }
   function loadTrack(t, startAt){
     if (!t) return;
-    state.current = t; state.pos = startAt || 0; state.dur = t.d || 0;
+    state.current = t; state.retried = false; state.pos = startAt || 0; state.dur = t.d || 0;
     updatePlayerUI(t); addRecent(t); saveState();
     $('#btnPlay').classList.add('loading');
     if (!ytReady){ pending = t; loadYT(); return; }
