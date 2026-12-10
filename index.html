@@ -855,21 +855,22 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
       const close = state.artists.map(a => {
         let s = 0;
         const na = norm(a.ar), ne = norm(a.en || '');
-        if (na.slice(0,2) === term.slice(0,2)) s += 3;
-        if (na.slice(0,1) === term.slice(0,1)) s += 2;
-        if (Math.abs(na.length - term.length) <= 2) s += 1;
-        if (hay0(a).includes(term.slice(0,2))) s += 1;
+        if (na.slice(0,2) === term.slice(0,2) || ne.slice(0,2) === term.slice(0,2)) s += 3;
+        if (term.length > 1 && (na.includes(term.slice(0,2)) || ne.includes(term.slice(0,2)))) s += 2;
+        if (hay0(a).includes(term)) s += 2;
         return { a, s };
       }).filter(o => o.s > 0).sort((x,y) => y.s - x.s).slice(0,6).map(o => o.a);
       out.innerHTML = '<div class="search-hint">مفيش مطرب بالاسم ده بالظبط.</div>' +
-        (close.length ? '<div class="sr-label">يمكن تقصد:</div><div class="sr-sug">' + close.map(a => '<a class="chip" href="#/artist/' + esc(a.slug) + '">' + esc(a.ar) + '</a>').join('') + '</div>' : '<div class="sr-sug"><a class="chip" href="#/browse">اتفرج على كل المطربين</a></div>');
+        (close.length ? '<div class="sr-label">يمكن تقصد:</div><div class="sr-sug">' + close.map(a => '<a class="chip" href="#/artist/' + esc(a.slug) + '">' + esc(a.ar) + '</a>').join('') + '</div>' : '') +
+        '<div class="sr-sug" style="padding-top:14px"><a class="chip" href="#/browse">اتفرج على كل المطربين</a></div>';
       $$('#searchResults .chip').forEach(el => el.addEventListener('click', closeSearch));
       return;
     }
     out.innerHTML = (list.length > 1 ? '<div class="sr-label">' + list.length + ' نتيجة</div>' : '') +
       list.slice(0, 24).map(a => '<a class="sr-item" href="#/artist/' + esc(a.slug) + '">' +
       '<span class="sr-art">' + artHTML(a) + '</span>' +
-      '<span><span class="sr-name">' + esc(a.ar) + '</span><br><span class="sr-meta">' + esc(a.country) + ' · ' + esc(a.era) + ' · ' + a.songs.length + ' أغنية</span></span></a>').join('');
+      '<span><span class="sr-name">' + esc(a.ar) + '</span><br><span class="sr-meta">' + esc(a.country) + ' · ' + esc(a.era) + ' · ' + a.songs.length + ' أغنية</span></span></a>').join('') +
+      '<div class="sr-sug" style="padding-top:12px"><a class="chip" href="#/browse">اتفرج على كل المطربين</a></div>';
     $$('#searchResults .sr-item').forEach(el => el.addEventListener('click', closeSearch));
   }
 
